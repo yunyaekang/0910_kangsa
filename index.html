@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>한국강사교육진흥원 | 강사용 상담 챗봇</title>
+  <meta name="description" content="강사님들을 위한 단아하고 예쁜 상담 챗봇 템플릿입니다. 수강 문의, 강의 의뢰, 위치 안내, 상담 예약을 간편하게 처리합니다." />
+  <style>
+    :root{
+      --bg:#ffffff;
+      --text:#0f172a;            /* slate-900 */
+      --muted:#475569;           /* slate-600 */
+      --primary:#2647d1;         /* 품격 있는 블루 */
+      --primary-weak:#eef2ff;    /* 연블루 배경 */
+      --accent:#0ea5e9;          /* 시그널 포인트 */
+      --ring: rgba(38,71,209,.35);
+      --card:#ffffff;
+      --border:#e5e7eb;
+      --shadow:0 10px 25px rgba(2,6,23,.08), 0 2px 6px rgba(2,6,23,.06);
+      --radius:18px;
+    }
+
+    /* Base */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans KR, Apple SD Gothic Neo, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:linear-gradient(180deg,#f8fafc 0%,#fff 35%);
+    }
+    a{color:var(--primary); text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* Layout */
+    .container{max-width:1100px; margin:0 auto; padding:24px}
+    header{
+      position:sticky; top:0; z-index:20; backdrop-filter:saturate(180%) blur(8px);
+      background:rgba(255,255,255,.7); border-bottom:1px solid var(--border);
+    }
+    .brand{display:flex; align-items:center; gap:14px; padding:14px 0}
+    .logo{width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,var(--primary),var(--accent)); box-shadow:var(--shadow)}
+    .brand h1{font-size:18px; margin:0}
+    .tag{font-size:12px; color:var(--muted)}
+
+    .hero{
+      display:grid; grid-template-columns: 1.1fr .9fr; gap:28px; align-items:center;
+      padding:26px 0 8px;
+    }
+    .card{
+      background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+    .panel{padding:26px}
+
+    .badges{display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 6px}
+    .badge{padding:6px 10px; border-radius:999px; background:var(--primary-weak); color:var(--primary); font-weight:600; font-size:12px}
+
+    .actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:14px}
+    .btn{appearance:none; border:1px solid var(--border); background:#fff; color:var(--text);
+         padding:12px 14px; border-radius:12px; cursor:pointer; font-weight:600; transition:.2s ease;
+         box-shadow: 0 1px 0 #fff inset, 0 1px 0 rgba(0,0,0,.02);
+    }
+    .btn:hover{transform:translateY(-1px); box-shadow:var(--shadow)}
+    .btn.primary{background:linear-gradient(180deg,#fff, #f6f8ff); color:var(--primary); border-color:#dbe2ff}
+    .btn.solid{background:linear-gradient(180deg,var(--primary), #1b36a7); color:#fff; border-color:transparent}
+
+    .info-list{display:grid; gap:8px; margin-top:8px}
+    .info-item{display:flex; gap:10px; align-items:flex-start}
+    .info-icon{width:22px; height:22px; border-radius:6px; background:var(--primary-weak); display:grid; place-items:center; color:var(--primary); font-weight:700}
+    .small{color:var(--muted); font-size:13px}
+
+    /* Floating Chat */
+    .chat-launcher{
+      position:fixed; right:20px; bottom:20px; z-index:50;
+      background:linear-gradient(135deg,var(--primary),var(--accent)); color:#fff; border:none;
+      width:58px; height:58px; border-radius:16px; box-shadow:var(--shadow); cursor:pointer; font-size:24px;
+    }
+    .chat{
+      position:fixed; right:22px; bottom:90px; width:370px; max-width:92vw; z-index:50;
+      transform:translateY(15px); opacity:0; pointer-events:none; transition:.25s ease;
+    }
+    .chat.open{transform:translateY(0); opacity:1; pointer-events:auto}
+    .chat .head{display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--border)}
+    .chat .title{display:flex; gap:10px; align-items:center}
+    .chat .avatar{width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--primary),var(--accent))}
+    .chat .status{font-size:12px; color:#22c55e; font-weight:700}
+
+    .chat .body{height:min(58vh,560px); overflow:auto; padding:14px; background:linear-gradient(180deg,#fbfdff,#fff)}
+    .bubble{max-width:86%; padding:10px 12px; border-radius:14px; margin:8px 0; font-size:14px; line-height:1.5}
+    .bot{background:#f2f6ff; border:1px solid #e3e9ff}
+    .me{background:#e9f9ff; border:1px solid #cdefff; margin-left:auto}
+
+    .chips{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 2px}
+    .chip{padding:8px 10px; border-radius:999px; border:1px solid #e6e8ef; cursor:pointer; background:#fff; font-size:12px}
+
+    .chat .input{display:flex; gap:8px; padding:12px; border-top:1px solid var(--border); background:#fff; border-radius:0 0 var(--radius) var(--radius)}
+    .chat input[type="text"]{flex:1; padding:12px 12px; border:1px solid var(--border); border-radius:12px; outline:none}
+    .chat input[type="text"]:focus{box-shadow:0 0 0 4px var(--ring)}
+    .chat button.send{padding:0 14px; border-radius:12px} 
+
+    /* Modal */
+    .modal{position:fixed; inset:0; background:rgba(15,23,42,.35); display:none; place-items:center; z-index:60}
+    .modal.open{display:grid}
+    .modal .dialog{width:min(560px,92vw); background:#fff; border-radius:20px; box-shadow:var(--shadow); overflow:hidden}
+    .modal .dialog header{position:static; background:#fff; border:none}
+    .modal .content{padding:20px}
+
+    form.grid{display:grid; gap:12px}
+    label{font-weight:600; font-size:14px}
+    input, textarea{width:100%; padding:12px; border:1px solid var(--border); border-radius:12px; font-size:14px}
+    textarea{min-height:110px; resize:vertical}
+    input:focus, textarea:focus{box-shadow:0 0 0 4px var(--ring); outline:none}
+
+    .form-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:8px}
+    .ghost{background:#fff}
+
+    /* Responsive */
+    @media (max-width: 860px){
+      .hero{grid-template-columns: 1fr;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container brand">
+      <div aria-hidden="true" class="logo"></div>
+      <div>
+        <h1 aria-label="한국강사교육진흥원 강사용 상담 챗봇">한국강사교육진흥원 <span style="font-weight:600">강사용 상담 챗봇</span></h1>
+        <div class="tag">수강 문의 · 강의 의뢰 · 위치 안내 · 상담 예약</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="card panel" role="region" aria-labelledby="intro-title">
+        <h2 id="intro-title" style="margin:0 0 8px 0; font-size:24px;">강사님을 위한 단아한 상담 채널</h2>
+        <p class="small">간단한 질문부터 강의 의뢰까지 챗봇이 먼저 응대하고, 필요 시 담당자에게 연결합니다.</p>
+        <div class="badges">
+          <span class="badge">빠른 답변</span>
+          <span class="badge">개인정보 최소 입력</span>
+          <span class="badge">모바일 최적화</span>
+        </div>
+        <div class="actions">
+          <button class="btn solid" id="openChat">챗봇 시작하기</button>
+          <button class="btn primary" id="openInquiry">상담 문의 남기기</button>
+          <a class="btn" href="https://maps.google.com/?q=%EC%84%9C%EC%9A%B8%20%EA%B0%95%EB%8F%99%EA%B5%AC%20%EC%B2%9C%ED%98%B8%EB%8C%80%EB%A1%9C%201057%201504%ED%98%B8" target="_blank" rel="noopener">지도 열기</a>
+        </div>
+        <div class="info-list" style="margin-top:18px">
+          <div class="info-item"><span class="info-icon">🚩</span>
+            <div>
+              <div><strong>주소</strong> : 서울 강동구 천호대로 1057 1504호</div>
+              <div class="small">지도에서 길찾기 버튼을 눌러주세요.</div>
+            </div>
+          </div>
+          <div class="info-item"><span class="info-icon">👩‍💼</span>
+            <div>
+              <div><strong>담당</strong> : 이사 강연례</div>
+              <div class="small">문의전화 <a href="tel:01053086815">010-5308-6815</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card panel" aria-live="polite">
+        <h3 style="margin-top:0">빠르게 시작하기</h3>
+        <ol class="small" style="padding-left:18px; line-height:1.8">
+          <li><strong>챗봇 시작</strong> 버튼으로 기본 질문을 확인합니다.</li>
+          <li>상담이 필요하면 <strong>상담 문의 남기기</strong>를 눌러 정보를 보내세요.</li>
+          <li>긴급 문의는 <a href="tel:01053086815">전화 연결</a>을 이용하세요.</li>
+        </ol>
+        <div class="small" style="margin-top:8px; padding:12px; background:#f8fafc; border:1px dashed #e2e8f0; border-radius:12px">
+          * 실제 접수(이메일/시트 연동)는 하단 <strong>개발자 메모</strong>를 참고해 연결해 주세요.
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel" style="margin-top:18px">
+      <h3 style="margin:0 0 8px 0">자주 묻는 질문(FAQ)</h3>
+      <details>
+        <summary><strong>강의 의뢰 절차가 궁금해요.</strong></summary>
+        <p class="small">챗봇 또는 문의 폼으로 요청 주시면, 담당자가 일정/대상/예산/형식(대면·비대면)을 확인하여 제안서를 보내드립니다.</p>
+      </details>
+      <details>
+        <summary><strong>수강 신청은 어떻게 하나요?</strong></summary>
+        <p class="small">진행 중인 과정은 챗봇이 안내하거나, 담당자 확인 후 문자·이메일로 신청 링크를 발송해 드립니다.</p>
+      </details>
+      <details>
+        <summary><strong>방문 상담 가능 시간은요?</strong></summary>
+        <p class="small">평일 10:00–17:00 (점심 12:30–13:30). 방문 전 챗봇 또는 전화로 예약해 주세요.</p>
+      </details>
+    </section>
+
+    <section class="panel small" style="opacity:.8">
+      <h4 style="margin-bottom:6px">개발자 메모</h4>
+      <ul>
+        <li>문의 폼 action을 <code>https://formspree.io/f/xxxxxx</code> 또는 Google Forms/Apps Script 웹훅으로 교체하세요.</li>
+        <li>이 페이지는 완전한 정적 HTML 파일이며 어떤 웹서버에도 바로 올라갑니다.</li>
+        <li>브랜드 색상은 <strong>--primary</strong> 변수를 변경하여 손쉽게 바꿀 수 있습니다.</li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- Floating Chat Widget -->
+  <button class="chat-launcher" id="chatLauncher" aria-label="챗봇 열기">💬</button>
+  <aside class="chat card" id="chatBox" role="dialog" aria-label="상담 챗봇">
+    <div class="head">
+      <div class="title">
+        <div class="avatar" aria-hidden="true"></div>
+        <div>
+          <div style="font-weight:700">강사용 상담 챗봇</div>
+          <div class="status">● 온라인</div>
+        </div>
+      </div>
+      <button class="btn" id="closeChat" aria-label="챗봇 닫기">닫기</button>
+    </div>
+    <div class="body" id="messages" tabindex="0">
+      <div class="bubble bot">안녕하세요 👋 강사님, 무엇을 도와드릴까요?<div class="chips" id="chips">
+        <span class="chip" data-intent="수강">수강 문의</span>
+        <span class="chip" data-intent="의뢰">강의 의뢰</span>
+        <span class="chip" data-intent="방문">방문/위치 안내</span>
+        <span class="chip" data-intent="시간">운영시간</span>
+        <span class="chip" data-intent="연락">연락처</span>
+        <span class="chip" data-intent="예약">상담 예약</span>
+      </div></div>
+    </div>
+    <div class="input">
+      <input type="text" id="userText" placeholder="메시지를 입력하세요 (예: 강의 의뢰 드립니다)" aria-label="메시지 입력" />
+      <button class="btn primary send" id="sendBtn">전송</button>
+    </div>
+  </aside>
+
+  <!-- Inquiry Modal -->
+  <div class="modal" id="inquiryModal" role="dialog" aria-modal="true" aria-label="상담 문의 작성">
+    <div class="dialog">
+      <header class="head" style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--border)">
+        <div style="font-weight:700">상담 문의 남기기</div>
+        <button class="btn" id="closeInquiry">닫기</button>
+      </header>
+      <div class="content">
+        <form id="inquiryForm" class="grid" autocomplete="on">
+          <div>
+            <label for="inqName">이름*</label>
+            <input id="inqName" name="name" required placeholder="홍길동" />
+          </div>
+          <div>
+            <label for="inqOrg">소속/기관</label>
+            <input id="inqOrg" name="org" placeholder="○○대학교/○○기관" />
+          </div>
+          <div>
+            <label for="inqPhone">연락처*</label>
+            <input id="inqPhone" name="phone" required inputmode="tel" placeholder="010-0000-0000" />
+          </div>
+          <div>
+            <label for="inqEmail">이메일</label>
+            <input id="inqEmail" name="email" type="email" placeholder="you@example.com" />
+          </div>
+          <div>
+            <label for="inqType">문의 유형</label>
+            <input id="inqType" name="type" placeholder="수강 문의 / 강의 의뢰 / 방문 예약 등" />
+          </div>
+          <div>
+            <label for="inqMsg">상세 내용*</label>
+            <textarea id="inqMsg" name="message" required placeholder="일정, 대상, 예상 인원, 희망 주제 등을 적어주세요."></textarea>
+          </div>
+          <div class="small" style="display:flex; gap:8px; align-items:flex-start">
+            <input id="agree" type="checkbox" required style="margin-top:3px" />
+            <label for="agree" class="small">개인정보(이름, 연락처, 문의내용) 수집·이용에 동의합니다. (문의 응대 목적, 보관 1년 후 파기)</label>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn ghost" id="copyInquiry">내용 복사</button>
+            <button type="submit" class="btn solid">문의 보내기</button>
+          </div>
+        </form>
+        <p class="small" style="margin-top:8px">* 서버 없이 동작하도록 <em>메일 작성기</em>가 열립니다. 실제 수집은 Formspree/Google Forms 등으로 연결하세요.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Helpers
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    function addMsg(text, who='bot'){
+      const el = document.createElement('div');
+      el.className = `bubble ${who}`;
+      el.innerHTML = text;
+      $('#messages').appendChild(el);
+      $('#messages').scrollTop = $('#messages').scrollHeight;
+      return el;
+    }
+
+    function replyFor(intent){
+      const tel = '<a href="tel:01053086815">010-5308-6815</a>';
+      const map = '<a target="_blank" rel="noopener" href="https://maps.google.com/?q=%EC%84%9C%EC%9A%B8%20%EA%B0%95%EB%8F%99%EA%B5%AC%20%EC%B2%9C%ED%98%B8%EB%8C%80%EB%A1%9C%201057%201504%ED%98%B8">지도 열기</a>';
+      switch(intent){
+        case '수강':
+          return '현재 접수 중인 과정은 담당자 확인 후 안내 드립니다. 간단히 <strong>상담 문의</strong>를 남겨 주세요.';
+        case '의뢰':
+          return '강의 의뢰 감사드립니다. 대상/예산/희망 일정/형식(대면·비대면)을 알려주시면 제안서를 보내드립니다.';
+        case '방문':
+          return `주소는 <strong>서울 강동구 천호대로 1057 1504호</strong> 입니다. ${map}에서 길찾기 가능합니다.`;
+        case '시간':
+          return '운영시간: 평일 10:00–17:00 (점심 12:30–13:30). 방문 전 예약 부탁드립니다.';
+        case '연락':
+          return `담당자: 이사 강연례 · 문의전화 ${tel}`;
+        case '예약':
+          return '상단의 <em>상담 문의 남기기</em> 버튼을 눌러 예약 정보를 남겨 주세요. 확인 후 회신드립니다.';
+        default:
+          return '궁금하신 내용을 적어 주세요. 예) 강의 의뢰 드립니다 / 방문 예약하고 싶어요';
+      }
+    }
+
+    // ---------- Chat open/close
+    const chatBox = $('#chatBox');
+    $('#chatLauncher').addEventListener('click', () => chatBox.classList.toggle('open'));
+    $('#openChat').addEventListener('click', () => chatBox.classList.add('open'));
+    $('#closeChat').addEventListener('click', () => chatBox.classList.remove('open'));
+
+    // ---------- Chips
+    $('#chips').addEventListener('click', (e)=>{
+      const chip = e.target.closest('.chip');
+      if(!chip) return;
+      const intent = chip.dataset.intent;
+      addMsg(chip.textContent, 'me');
+      setTimeout(()=> addMsg(replyFor(intent),'bot'), 250);
+    });
+
+    // ---------- Send input
+    $('#sendBtn').addEventListener('click', send); 
+    $('#userText').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); send(); }});
+    function send(){
+      const text = $('#userText').value.trim();
+      if(!text) return;
+      addMsg(text, 'me');
+      $('#userText').value = '';
+      // 아주 간단한 의도 분류
+      const intents = [
+        ['수강','수강','신청','등록'],
+        ['의뢰','의뢰','제안','섭외','출강'],
+        ['방문','위치','주소','오시는','찾아'],
+        ['시간','운영','업무','오픈','영업'],
+        ['연락','전화','번호','담당'],
+        ['예약','상담','미팅','방문예약']
+      ];
+      let matched = null;
+      for(const [tag, ...keys] of intents){
+        if(keys.some(k => text.includes(k))){ matched = tag; break; }
+      }
+      setTimeout(()=> addMsg(replyFor(matched), 'bot'), 250);
+    }
+
+    // ---------- Inquiry modal
+    const modal = $('#inquiryModal');
+    const form = $('#inquiryForm');
+    $('#openInquiry').addEventListener('click', ()=> modal.classList.add('open'));
+    $('#closeInquiry').addEventListener('click', ()=> modal.classList.remove('open'));
+
+    // 복사
+    $('#copyInquiry').addEventListener('click', ()=>{
+      const data = Object.fromEntries(new FormData(form).entries());
+      const text = `【상담 문의】\n이름: ${data.name||''}\n소속/기관: ${data.org||''}\n연락처: ${data.phone||''}\n이메일: ${data.email||''}\n문의 유형: ${data.type||''}\n상세 내용: ${data.message||''}`;
+      navigator.clipboard.writeText(text).then(()=>{
+        alert('문의 내용이 클립보드로 복사되었습니다. 이메일/메신저에 붙여넣기 하세요.');
+      });
+    });
+
+    // 제출: mailto로 기본 메일 작성기 열기 (백엔드 없이 동작)
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      if(!$('#agree').checked){ alert('개인정보 수집·이용에 동의해 주세요.'); return; }
+      const data = Object.fromEntries(new FormData(form).entries());
+      const subject = encodeURIComponent('상담 문의 - 한국강사교육진흥원');
+      const body = encodeURIComponent(
+        `이름: ${data.name}\n소속/기관: ${data.org}\n연락처: ${data.phone}\n이메일: ${data.email}\n문의 유형: ${data.type}\n상세 내용: ${data.message}\n\n수신처: 이사 강연례 (Tel. 010-5308-6815)`
+      );
+      // TODO: 실제 수신 이메일 입력 (예: kang96120100@naver.com)
+      const mailto = `mailto:?subject=${subject}&body=${body}`;
+      window.location.href = mailto;
+      modal.classList.remove('open');
+      addMsg('상담 문의가 접수되었습니다. 확인 후 연락드리겠습니다. (메일 초안이 열려요)', 'bot');
+    });
+  </script>
+</body>
+</html>
